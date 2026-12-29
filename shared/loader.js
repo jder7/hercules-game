@@ -19,13 +19,18 @@
   tag.src='shared/'+src+'.js';tag.onload=resolve;tag.onerror=reject;
   document.head.append(tag);
  });
+ const tools=()=>{
+  if(!/(?:^\?|&)debug=1(?:&|$)/.test(location.search))return;
+  stylesheet('debug');
+  return script('debug');
+ };
  const guide=()=>{
   if(!guideRequested())return;
   // Only local files. Opening a conversation is a separate player action.
   stylesheet('guide');
   return Promise.allSettled([script('guide'),script('guide-config')]);
  };
- Promise.all([script('catalog'),guide()]).then(()=>script('engine')).then(()=>window.startReader()).catch(()=>{
+ Promise.all([script('catalog'),guide()]).then(tools).then(()=>script('engine')).then(()=>window.startReader()).catch(()=>{
   (document.getElementById('boot')||document.getElementById('story')||document.body).textContent='Extract the whole game folder, then open index.html. The shared reader could not be loaded.';
  });
 })();

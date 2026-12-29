@@ -1,0 +1,82 @@
+/* The diagnostic panel is created below the reader only in debug mode. */
+#debugJump{
+ display:block;margin:10px auto 0;padding:0 20px;min-height:44px;
+ color:#ffdfaa;background:#2b2232;border:1px solid #95632b;border-radius:4px;
+ font:14px/1.45 Sans,Arial,sans-serif;
+}
+#debugJump:focus-visible,#debugPanel:focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+#debugPanel .dbgTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#debugBack{color:var(--gold);min-height:44px}
+#debugJump:hover,#debugBack:hover{text-decoration:underline;text-underline-offset:.25em}
+#debugPanel {
+  color-scheme:dark;scroll-margin-top:10px;
+  width:min(90%,1260px);
+  margin:12px auto 60px;
+  padding:clamp(16px,3vw,32px);
+  background:linear-gradient(120deg,#241c2a,#17151f 55%);
+  color:var(--ivory);
+  border:1px solid var(--line);
+  border-top:2px solid var(--gold);
+  border-radius:6px;
+  font:14px/1.55 Sans,Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+#debugPanel h2{font-size:clamp(28px,3.8vw,42px);margin:7px 0 12px}
+#debugPanel h3{margin:24px 0 6px;font-size:26px}
+#debugPanel h4{margin:6px 0;color:var(--ivory);font:600 16px/1.5 Book,Georgia,serif}
+#debugPanel p{margin:4px 0;max-width:90ch}
+#debugPanel .dbgQuiet,#debugPanel .dbgPair{font-size:13px;color:#cbbcc6}
+#debugPanel .dbgMeta,#debugPanel dt{color:var(--gold);font-size:12px;letter-spacing:.035em}
+#debugPanel .dbgMet{color:#9fe2c9}
+#debugPanel .dbgSummary,#debugPanel ol{
+  display:grid;
+  gap:12px;
+  margin:16px 0;
+  padding:0;
+  list-style:none;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#debugPanel .dbgSummary{gap:1px;background:var(--line);border:1px solid var(--line)}
+#debugPanel .dbgSummary>div{background:#2b2232;padding:14px}
+#debugPanel dd{margin:5px 0 0}
+#debugPanel li{padding:14px;min-width:0;background:#17141ee6;border:1px solid #62506166;border-radius:4px}
+#debugPanel .dbgRank,#debugPanel .dbgHit{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#debugPanel .dbgRank b{flex:1 1 11em}
+#debugPanel .dbgRank span{white-space:nowrap}
+#debugPanel i{display:inline-block;width:9px;height:9px;background:var(--ink);transform:rotate(45deg);margin:0 2px}
+#debugPanel .dbgTrack{height:4px;border-radius:2px;background:#3c3342;overflow:hidden;margin:10px 0}
+#debugPanel .dbgTrack>div{background:var(--ink);height:100%}
+#debugPanel .dbgPair{margin-top:5px}
+#debugPanel details{margin:18px 0 0;border-top:1px solid var(--line)}
+#debugPanel summary{padding:16px 0 4px;color:var(--gold);font-size:16px;cursor:pointer}
+#debugPanel summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#debugPanel label{display:block;color:var(--gold);margin:15px 0 4px}
+#debugPanel select{width:min(100%,36em);padding:10px;background:#221d2a;color:var(--ivory);border:1px solid #907a6b;border-radius:4px;margin-bottom:12px;font-size:16px}
+#debugPanel .dbgCompare{grid-template-columns:repeat(3,minmax(0,1fr))}
+#debugPanel .dbgCheck{color:#ffbf88}
+#debugPanel .dbgCompare .dbgRank{font-variant-numeric:tabular-nums}
+#debugPanel [aria-current=step],#debugPanel .dbgSelected{border-color:var(--gold);background:#302333}
+#debugPanel .dbgAnswer{color:#f4dfc0;font:italic 16px/1.55 Book,Georgia,serif;margin:8px 0}
+#debugPanel .dbgHit{margin:10px 0}
+#debugPanel .dbgHit div{flex:1}
+#debugPanel .dbgHit b{font-size:13px}
+#debugPanel .dbgHit p{margin:0;color:#d9cbd5}
+#debugPanel .dbgForecast,#debugPanel .dbgLaw{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+#debugPanel .dbgLaw strong{color:var(--gold);font-size:13px}
+@media(max-width:980px){
+  #debugPanel .dbgCompare{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  #debugPanel{width:94%;padding:14px}
+  #debugPanel .dbgSummary,#debugPanel ol{grid-template-columns:1fr}
+  #debugPanel .dbgRank b{flex:1 1 10em}
+  #debugPanel .dbgRank span{font-size:13px}
+  #debugPanel .dbgSummary>div,#debugPanel li{padding:12px}
+}
+@media print{#debugPanel,#debugJump{display:none}}
+#debugPanel .dbgTable{max-width:680px;overflow-x:auto;margin-top:12px}
+#debugPanel table{width:100%;border-collapse:collapse;font:inherit}
+#debugPanel td,#debugPanel th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+#debugPanel th:first-child{text-align:left;font-weight:400}
+#debugPanel thead,#debugPanel tfoot{color:var(--gold)}
