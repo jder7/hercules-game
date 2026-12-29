@@ -836,7 +836,22 @@ function footerSteps(current){
   return '<span class="step'+(i<current?' past':'')+'"'+mark+'><i aria-hidden="true"></i>'+esc(name)+'</span>';
  }).join('<span class="stageLine" aria-hidden="true"></span>');
 }
-function draw(scroll=false,notice=''){
+// Keep the full choice, revelation and private writing in the Journal.
+// The same short reading follows a collection in the story, wheel or study.
+function collectionMessage(){
+ return persist?'Your reflection has been saved in the Journal.':
+  'Your reflection is in the Journal for this session. Save your journey before closing.';
+}
+function collectedSymbol(i,panel=false){
+ const tag=panel?'h2':'h1';
+ return '<div class="eyebrow collectionLabel">'+light+'Symbol collected</div>'+
+  '<'+tag+'>'+esc(lib.names[i])+'</'+tag+'>'+
+  '<div class="prose"><p class="meaning">'+esc(lib.reflections[lib.ids[i]])+'</p>'+
+  '<div class="gateRule collectionRule" aria-hidden="true">'+path('M12 3 16 12 12 21 8 12Z',18)+'</div></div>'+
+  (panel?'<div class="collectionStatus'+(persist?' stored':'')+'">'+esc(collectionMessage())+'</div>':
+   '<div class="collectionStatus" id="collectionNote"></div>');
+}
+function draw(scroll=false,notice='',{collected=false}={}){
  const n=state.page;
  const [title,stage,,g]=scenes[n];
  const last=n===scenes.length-1;
@@ -864,31 +879,23 @@ function draw(scroll=false,notice=''){
  $('restart').innerHTML=path('M4 4v6h6M4 10a8 8 0 1 1 2 8',17)+'Replay';click('restart',restart);
  $('steps').innerHTML=footerSteps(stage);
  $('under').innerHTML='<div id="warning" class="saver"></div>';
- {
  const first=n===0,L=lessons[n],chosen=reviewing?undefined:state.choices[n],answered=!!L&&chosen!==undefined,done=answered&&held(g)&&!state.revisit;
  const secret=answered&&!done;
  const gate=first?'<div class="eyebrow chapter"><span>Gate '+roman[state.active]+'</span><div class="sigil">'+path(signs[state.active],31)+'</div><span>'+esc(signName())+'</span></div>':'';
- let context=ending?'':paragraphs(narrative(chapter,n,state.choices)),heading=title;
+ let context=ending||answered?'':paragraphs(narrative(chapter,n,state.choices)),heading=title;
  if(last&&!ending){
   heading='An unfinished path';
   context='<p>One or more choices remain before this labour can close.</p>';
  }
- if(answered){
+ if(secret){
   const reply='<blockquote class="echo">'+esc(L.a[chosen])+'</blockquote><p class="leadIn">'+esc(L.replies[chosen])+'</p>';
   const reading='<p class="meaning">'+esc(L.note)+'</p>'+(L.deeper?'<p>'+esc(L.deeper)+'</p>':'');
-  if(done){
-   heading=lib.names[g];
-   context='<p class="meaning">'+esc(lib.reflections[lib.ids[g]])+'</p>'+
-    '<div class="savedAnswer"><p class="prompt">'+esc(questionUsed(g)||L.ask)+'</p><p>'+esc(state.answers[g])+'</p></div>'+
-    '<details class="secretReview"><summary>Secret revelation · '+esc(L.title)+'</summary>'+reply+reading+'</details>';
-  }else{
-   heading=L.title;
-   context=reply+'<div class="secretRule" aria-hidden="true">'+gateOrnament(chapter.slug)+'</div>'+reading;
-  }
+  heading=L.title;
+  context=reply+'<div class="secretRule" aria-hidden="true">'+gateOrnament(chapter.slug)+'</div>'+reading;
  }
  // The return is a painting and a contemplation. Neither its title, the
  // score, nor the corresponding department is part of this scene.
- const scene=ending?
+ const scene=done?'<section class="context collectedSymbol">'+collectedSymbol(g)+'</section>':ending?
   '<section class="returnVerse"><h1 class="visuallyHidden">The return</h1><p>'+esc(ending.revelation)+'</p></section>':
   '<section class="context'+(secret?' secretMode':'')+'"'+(secret?' aria-label="Secret revelation"':'')+'>'+gate+
   '<h1 class="'+(first?'big':'')+'">'+esc(heading)+'</h1>'+
@@ -931,12 +938,12 @@ function draw(scroll=false,notice=''){
   const field=$('response');field.value=state.drafts[g]??'';
   field.oninput=()=>{state.drafts[g]=field.value;$('help').textContent='';save()};
   click('take',()=>{const t=clean(field.value);if(!t){$('help').textContent='Write a few words, or continue without collecting.';field.focus();return}
-    state.revisit=false;state.answers[g]=t;delete state.drafts[g];draw(true)
+    state.revisit=false;state.answers[g]=t;delete state.drafts[g];draw(true,'',{collected:true})
   });click('later',advance);
  }else{
   $('painting').style.backgroundImage='';$('painting').classList.add('trophy');
   $('painting').setAttribute('aria-label',lib.names[g]);
-  $('spark').innerHTML='<button id="artDetail" aria-label="Read the symbol and explore its 3D study"><img alt="'+esc(lib.names[g])+'" src="'+lib.artwork[lib.ids[g]]+'"></button>';
+  $('spark').innerHTML='<button id="artDetail"'+(collected?' class="justCollected"':'')+' aria-label="Read the symbol and explore its 3D study"><img alt="'+esc(lib.names[g])+'" src="'+lib.artwork[lib.ids[g]]+'"></button>';
   act.innerHTML=button('next',nextLabels[n]);
   click('next',advance);click('artDetail',()=>reading(g));
   $('extra').innerHTML='<button class="stepbtn" id="studyNow">Explore the symbol</button>';click('studyNow',()=>reading(g));
@@ -954,13 +961,16 @@ function draw(scroll=false,notice=''){
  if(n<resume){
   $('under').insertAdjacentHTML('beforeend','<button class="stepbtn" id="resume">Resume at '+scenes[resume][0]+' →</button>');click('resume',()=>go(resume));
  }
- }
- const mark=currentMark();
+ const mark=!done&&currentMark();
  if(mark){
   $('extra').insertAdjacentHTML('beforeend',markButton('storyMark'));
   bindMark('storyMark',state,mark);
  }
  save();
+ if(done){
+  $('collectionNote').textContent=collectionMessage();
+  $('collectionNote').classList.toggle('stored',persist);
+ }
  if(typeof refreshDebug==='function')refreshDebug();
  if(scroll){$('story').focus({preventScroll:true});window.scrollTo(0,0);if((notice||!reviewing&&state.choices[n]!==undefined&&!held(g))&&typeof matchMedia==="function"&&matchMedia("(max-width:760px)").matches)$('story').scrollIntoView({block:"start"})}
 }
@@ -1037,22 +1047,45 @@ function quality(focus=null){
  else if(!state.found.includes(i))click('revisit',()=>{shut();go(findScene(i))});
  else{
  const a=$('answer');a.value=state.drafts[i]??state.answers[i]??'';
- a.oninput=()=>{state.drafts[i]=a.value;save();$('answerMsg').textContent=held(i)?'Choose Update reflection to keep this change.':'Choose Reveal & collect when you are ready.'};
+ a.oninput=()=>{state.drafts[i]=a.value;save();$('answerMsg').textContent=held(i)?'Choose Update reflection to keep this change.':'Choose Collect symbol when you are ready.'};
  if(held(i))click('read',()=>reading(i));
  click('collect',()=>{
  const t=clean(a.value);if(!t){$('answerMsg').textContent='Write a reflection before you continue.';a.focus();return}
- const fresh=!held(i);state.answers[i]=t;delete state.drafts[i];draw();reading(i,fresh)
+ saveSymbolReflection(i,t)
  })
  }
 }
-function reading(i,fresh=false){
+function saveSymbolReflection(i,text){
+ const fresh=!held(i);
+ state.answers[i]=text;delete state.drafts[i];draw();
+ reading(i,fresh?'new':'detail')
+}
+function reading(i,view='detail'){
  if(!held(i))return quality(i);
  const id=lib.ids[i];
  const onward=state.page===findScene(i)&&state.choices[state.page]!==undefined;
- const notice=fresh?progressText():'';
- openPanel(signName()+' · '+count()+' / '+orders.length,'<article class="reveal">'+(notice?'<div class="panelNotice" role="status">'+notice+'</div>':'')+'<div class="eyebrow">'+groupName(i)+'</div><h2>'+lib.names[i]+'</h2><img class="earnedArt" src="'+lib.artwork[id]+'" alt="'+lib.names[i]+'"><div class="actions" style="justify-content:center;margin:0 0 20px">'+button('continue',onward?nextLabels[state.page]:'Return to story','primary')+'<button id="pauseSymbol" class="pill">Contemplate</button><button id="study" class="pill">Rotate in 3D</button>'+(unlocked()?'<button id="skyNow" class="pill">Celestial wheel</button>':'')+'</div><p>'+lib.meanings[id]+'</p><div class="inquiry"><div class="tiny">Contemplate</div><p>'+lib.reflections[id]+'</p></div><div class="inquiry"><div class="tiny">Question</div><p>'+questionUsed(i)+'</p></div><div class="inquiry"><div class="tiny">Your reflection</div><p class="noteEntry">'+esc(state.answers[i])+'</p></div><div class="actions"><button id="edit" class="pill">Edit reflection</button><button id="more" class="pill" >'+signName()+' wheel</button></div></article>',()=>quality(i));
- click('pauseSymbol',()=>contemplateSymbol(state.active,i,()=>reading(i)));
- click('continue',()=>{shut();if(onward)go(state.page+1)});click('edit',()=>quality(i));click('more',()=>quality());click('study',()=>exhibition(i,'composition',true));if(unlocked())click('skyNow',celestial)
+ const title=signName()+' · '+count()+' / '+orders.length;
+ const onwardButton=button('continue',onward?nextLabels[state.page]:'Return to story');
+ const actions=onwardButton+
+  '<button id="pauseSymbol" class="pill">Contemplate</button>';
+ if(view!=='detail'){
+  // The wheel and the embedded study can collect a deferred reflection.
+  // Leave the reader on the same page when it belongs to another scene.
+  const milestone=count()===orders.length||(!chapter.finalGate&&count()===target(state.active));
+  openPanel(title,'<article class="reveal collectedSymbol">'+
+   '<img class="earnedArt'+(view==='new'?' justCollected':'')+'" src="'+lib.artwork[id]+'" alt="'+esc(lib.names[i])+'">'+
+   collectedSymbol(i,true)+(milestone?'<div class="small">'+esc(progressText())+'</div>':'')+
+   '<div class="actions">'+onwardButton+'<button id="exploreCollected" class="stepbtn">Explore the symbol</button>'+
+   '<button id="pauseSymbol" class="stepbtn">Contemplate</button>'+
+   (unlocked()?'<button id="skyNow" class="stepbtn">Celestial wheel</button>':'')+'</div></article>',()=>quality(i));
+  click('exploreCollected',()=>reading(i));
+ }else{
+  openPanel(title,'<article class="reveal"><div class="eyebrow">'+groupName(i)+'</div><h2>'+lib.names[i]+'</h2><img class="earnedArt" src="'+lib.artwork[id]+'" alt="'+lib.names[i]+'"><div class="actions" style="justify-content:center;margin:0 0 20px">'+actions+'<button id="study" class="pill">Rotate in 3D</button>'+(unlocked()?'<button id="skyNow" class="pill">Celestial wheel</button>':'')+'</div><p>'+lib.meanings[id]+'</p><div class="inquiry"><div class="tiny">Contemplate</div><p>'+lib.reflections[id]+'</p></div><div class="inquiry"><div class="tiny">Question</div><p>'+questionUsed(i)+'</p></div><div class="inquiry"><div class="tiny">Your reflection</div><p class="noteEntry">'+esc(state.answers[i])+'</p></div><div class="actions"><button id="edit" class="pill">Edit reflection</button><button id="more" class="pill" >'+signName()+' wheel</button></div></article>',()=>quality(i));
+  click('edit',()=>quality(i));click('more',()=>quality());click('study',()=>exhibition(i,'composition',true));
+ }
+ click('pauseSymbol',()=>contemplateSymbol(state.active,i,()=>reading(i,view==='detail'?'detail':'collected')));
+ click('continue',()=>{shut();if(onward)go(state.page+1)});
+ if(unlocked())click('skyNow',celestial)
 }
 
 
@@ -1101,7 +1134,7 @@ window.addEventListener('message',e=>{
  }else if(typeof e.data.text==='string'&&e.data.text.length<=12000){
  if(e.data.kind==='study-draft'){state.drafts[i]=e.data.text;save()}
  if(e.data.kind==='study-submit'&&clean(e.data.text)){
- const fresh=!held(i);state.answers[i]=clean(e.data.text);delete state.drafts[i];draw();reading(i,fresh)
+ saveSymbolReflection(i,clean(e.data.text))
  }
  }
 });
