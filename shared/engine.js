@@ -210,6 +210,10 @@ function variantFor(c,n,choices){
 function questionAt(c,n,choices){
  return variantFor(c,n,choices)?.question || c.pages[n].question;
 }
+// Exact ties use the first ray of this sign. Equal distances favour the lower number.
+function compareDepartmentRays(a,b,reference){
+ return Math.abs(a-reference)-Math.abs(b-reference)||a-b;
+}
 function outcome(c,choices){
  const rows=c.endings.map(e=>({ending:e,points:0,capacity:0,paired:false,hits:[]}));
  const unanswered=[];
@@ -234,9 +238,8 @@ function outcome(c,choices){
   row.recent=row.hits.at(-1)?.n||0;
   row.primary=row.hits.filter(h=>h.points===2).length;
  }
- // Equal fractions are resolved by the linked pair, then primary hits, recency and ID.
  rows.sort((a,b)=>b.points*a.capacity-a.points*b.capacity||
-   Number(b.paired)-Number(a.paired)||b.primary-a.primary||b.recent-a.recent||a.ending.ray-b.ending.ray);
+   compareDepartmentRays(a.ending.ray,b.ending.ray,c.rays[0]));
  return {unanswered,rows,winner:unanswered.length?null:rows[0]};
 }
 function echoHits(row){
@@ -893,10 +896,9 @@ function draw(scroll=false,notice='',{collected=false}={}){
   heading=L.title;
   context=reply+'<div class="secretRule" aria-hidden="true">'+gateOrnament(chapter.slug)+'</div>'+reading;
  }
- // The return is a painting and a contemplation. Neither its title, the
- // score, nor the corresponding department is part of this scene.
+ // Only the Teacher's words and the painting belong in the return.
  const scene=done?'<section class="context collectedSymbol">'+collectedSymbol(g)+'</section>':ending?
-  '<section class="returnVerse"><h1 class="visuallyHidden">The return</h1><p>'+esc(ending.revelation)+'</p></section>':
+  '<section class="returnVerse"><h1 class="speaker">'+esc(ending.speaker)+'</h1><p>'+esc(ending.revelation)+'</p></section>':
   '<section class="context'+(secret?' secretMode':'')+'"'+(secret?' aria-label="Secret revelation"':'')+'>'+gate+
   '<h1 class="'+(first?'big':'')+'">'+esc(heading)+'</h1>'+
   (first?'<div class="subtitle">'+esc(chapter.subtitle)+'</div><div class="gateRule" aria-hidden="true">'+gateOrnament(chapter.slug)+'</div>':'')+
@@ -1157,7 +1159,7 @@ function historyTools(){
 }
 function folioContents(end,plateId,buttonId){
  return '<div class="plate" id="'+plateId+'" role="img"></div>'+
-  '<p class="folioQuestion">'+esc(end.revelation)+'</p>'+
+  (end.speaker?'<h3>'+esc(end.speaker)+'</h3>':'')+'<p class="folioQuestion">'+esc(end.revelation)+'</p>'+
   '<button class="pill" id="'+buttonId+'">Contemplate</button>';
 }
 function storySoFar(i){
@@ -1859,7 +1861,7 @@ function journal(){
  const local=chapter.slug,day=dayKey(state.active);
  const groups=journalRecords(),wheels=wheelEntries();
  const closing=earnedResult(chapter,state);
- const lastNote=closing?'<section class="journalReturn"><div class="plate" role="img" id="journalPainting"></div><p>'+esc(closing.ending.revelation)+'</p></section>':'';
+ const lastNote=closing?'<section class="journalReturn"><div class="plate" role="img" id="journalPainting"></div><div><h3>'+esc(closing.ending.speaker)+'</h3><p>'+esc(closing.ending.revelation)+'</p></div></section>':'';
  const prose=t=>'<p>'+esc(t)+'</p>';
  const note=(prompt,text)=>'<p class="journalPrompt">'+esc(prompt)+'</p><p class="noteEntry">'+esc(text)+'</p>';
  const record=item=>{
@@ -1905,7 +1907,7 @@ function journal(){
   // The reading copy remains sign-specific. Include saved writing, never drafts.
   const {records,earlier}=groups[0];
   const doc=['# Hercules · Book of remembrance',signName()+' · '+qualityName()];
-  if(closing)doc.push('## The return',closing.ending.revelation);
+  if(closing)doc.push('## The return',closing.ending.speaker,closing.ending.revelation);
   if(records.length)doc.push('## Secret revelations');
   for(const item of records){
    doc.push('### '+item.secret.title,item.secret.note);

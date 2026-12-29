@@ -572,8 +572,10 @@ main textarea::placeholder,.paper textarea::placeholder{opacity:1;color:#755e4a}
 #extra:empty{display:none}
 .atGate #extra{margin:0}
 #extra .stepbtn{padding-inline:3px}
-.returnVerse{max-width:30em;margin:12px auto 26px;text-align:center}
-.returnVerse p{color:#562e20;text-wrap:balance;line-height:1.46}
+.returnVerse{max-width:36em;margin:12px auto 26px}
+#story .returnVerse .speaker{text-align:center;font-size:clamp(33px,3vw,48px);margin-bottom:.55em}
+#story .returnVerse p{font-size:clamp(17px,1.42vw,22px);color:#562e20;text-align:left;text-wrap:pretty;line-height:1.55}
+.returnVerse p,.journalReturn p,.folioQuestion,.cel-quote,.keptPage p,#returnWitness p{white-space:pre-line}
 #story:has(.returnVerse) #extra{text-align:center}
 footer{min-height:72px;display:grid;grid-template-columns:1fr minmax(0,min(60vw,780px)) 1fr;gap:12px}
 footer .flat[hidden]{display:none}
@@ -760,7 +762,7 @@ body:not([data-size="1"]) :is(#story .prose p,#story .prose blockquote,#action .
 }
 #action .choice span{--reader-base:clamp(16px,1.23vw,18px);overflow-wrap:anywhere;min-width:0}
 #action .questionTitle{--reader-base:clamp(19px,1.5vw,23px)}
-body:not([data-size="1"]) #story .returnVerse p{font-size:calc(var(--type-scale) * clamp(21px,2.1vw,32px))}
+body:not([data-size="1"]) #story .returnVerse p{font-size:calc(var(--type-scale) * clamp(17px,1.42vw,22px))}
 body:not([data-spacing="1"]) :is(#story .prose p,#story .prose blockquote,#action .choice span,#action .questionTitle,#story .returnVerse p,
  #typeSample,#contents .paperText,#modal.paper article p,#modal.paper article blockquote,#modal.paper .journalBook p:not(.small),
  #modal.paper .reveal p,#modal.paper .threshold p,#modal.paper textarea,#response,#stillText p,#celDetail p,.returnNote p){line-height:var(--leading)}

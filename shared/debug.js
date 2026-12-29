@@ -76,25 +76,14 @@ function refreshDebug(){
  function resolution(result){
   const best=result.rows[0];
   if(!best.points)return 'No decisions yet. No department leads.';
-  let tied=result.rows.filter(r=>r.points*best.capacity===best.points*r.capacity);
+  const tied=result.rows.filter(r=>r.points*best.capacity===best.points*r.capacity);
   if(tied.length===1)return 'The highest exact fraction stands alone.';
-  // The resolver already sorted these rows. Explain which fields actually
-  // separate the first row from other rows tied on its exact fraction.
-  const ids=tied.map(r=>number(r.ending.ray));
-  const reasons=[];
-  for(const [get,why] of [
-   [r=>r.paired,'a matched bonus pair'],
-   [r=>r.primary,'more primary choices'],
-   [r=>r.recent,'the latest contributing scene'],
-   [r=>r.ending.ray,'the lower department number']
-  ]){
-   const keep=tied.filter(r=>get(r)===get(best));
-   if(keep.length<tied.length)reasons.push(why);
-   tied=keep;
-   if(tied.length===1)break;
-  }
-  return 'Exact tie between departments '+ids.join(', ')+'. Department '+number(best.ending.ray)+
-   ' leads through '+reasons.join(', then ')+'.';
+  const ids=tied.map(r=>r.ending.ray),reference=c.rays[0];
+  const distance=id=>Math.abs(id-reference);
+  const equal=distance(ids[0])===distance(ids[1]);
+  return 'Exact tie between departments '+ids.map(id=>number(id)).join(', ')+'. Department '+number(ids[0])+
+   ' has the shortest distance to '+esc(c.sign)+'’s first department ('+number(reference)+').'+
+   (equal?' At equal distances the lower number wins.':'');
  }
  function pair(row){
   const names=row.ending.link.map(([i,k])=>{
@@ -232,7 +221,7 @@ function refreshDebug(){
   'The reference total adds the strongest contribution per scene and the possible bonus. A pair can require a weaker option. '+
   'The game compares exact fractions before rounding.</p>'+
   '<ol class="dbgRanks">'+report.rows.map(standing).join('')+'</ol>'+
-  '<p class="dbgQuiet">Ties favour a matched pair, then more primary choices, the latest contributing scene and the lower department number. '+
+  '<p class="dbgQuiet">In an exact tie, the department nearest to the sign’s first department wins. Equal distances favour the lower number. '+
   'Private reflections are excluded.</p>'+compare+trace;
  document.getElementById('debugBack').onclick=()=>{
   document.getElementById('debugJump')?.focus({preventScroll:true});
