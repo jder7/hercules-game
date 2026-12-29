@@ -311,10 +311,11 @@ iframe[hidden]{display:none!important}
 #stillText p{line-height:1.7;color:#e3d8de}
 #stillText .cel-prompt,#stillText .cel-quote{color:#f4d7ab;font-style:italic}
 .still-verse{
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;justify-content:safe center;gap:15px;text-align:center;
  padding:15px clamp(18px,4vw,65px);font-size:clamp(17px,2.2vw,24px);line-height:1.65;
  width:min(95cqw,780px);max-height:96cqh;overflow:auto;
 }
+.still-verse>*{flex-shrink:0}
 .still-verse strong{font:700 clamp(30px,4vw,49px)/1.1 Display,serif}
 .still-verse svg{color:#f6c88d}
 #stillness.still-reading.still-sealed .still-verse span{display:none}

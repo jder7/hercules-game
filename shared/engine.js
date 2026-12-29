@@ -1192,11 +1192,11 @@ const finalReturn=(()=>{
   null,
   ['The first step','At the first Gate, the strength to begin sent Hercules running. Here it brings him to a halt. A single decision can give another person the time to find their own footing.',
    'Where could one clear decision of yours give someone else room to act?'],
-  ['The voice beside the road','The first sound was the thunder of hooves. The voice of one person carries less distance. To hear it, Hercules has to come close enough for her answer to change what he does.',
+  ['The voice beside the road','At the first Gate a woman’s cry brought Hercules running. This time the voice is quieter. He listens long enough for her to tell him which part of the work she wants to do herself.',
    'Whose answer could change the help you mean to offer?'],
   ['Another use for the reins','Hercules once used the reins to bring a herd under his command. Now the same length of leather can leave a woman free to use both hands. A familiar skill has found another purpose.',
    'What do you already know how to do that could serve someone in an unexpected way?'],
-  ['The rhythm of two hands','The mare pulls. The hand can pull harder. Or it can travel a little way with her until the rope softens. The small space between those movements is where two wills can learn a rhythm.',
+  ['The rhythm of two hands','The horse pulls. Hercules can pull harder or take a step with her until the reins slacken. In that small movement two wills begin to find a rhythm.',
    'Where could you move with a force you have been fighting, long enough to find a different rhythm?'],
   ['The weight of a small sign','A spinning wheel says that something has happened. It says very little about what the woman needs. There is a tenderness in looking twice before deciding what a single sign means.',
    'Which detail would you look at again before you act on a first impression?'],
@@ -1355,11 +1355,11 @@ const finalReturn=(()=>{
   const question=other?meeting[[lead,other].sort().join('')]:meanings[lead][2];
   return '<article class="finalReturn">'+
    '<div class="returnPrelude">'+seal(route)+'<div><div class="eyebrow">The twelfth return</div>'+
-   '<h2>The sound of a wheel</h2><p>Beyond the last Gate a wheel turns in the air. Hercules knows that sound. Once, on this very road, he heard the thunder of hooves and ran towards it.</p>'+
-   '<p>This time he hears a woman beside the fallen cart.</p><p><em>“Will you stay a moment? I can lift it if someone holds the mare.”</em></p></div></div>'+
+   '<h2>The sound of a wheel</h2><p>Beyond the last Gate a wheel turns in the air. Hercules knows that sound. He remembers the gap in the wall and the people he helped off this road as the thunder of hooves drew near.</p>'+
+   '<p>Today the ground is still. A woman beside the fallen cart catches his eye.</p><p><em>“Will you stay a moment? I can lift it if someone holds the mare.”</em></p></div></div>'+
    radar(route,preview)+'<p class="returnPath">'+esc(changes(route,groups))+'</p>'+reading(a)+
    (b?reading(b,true):remembered(route.at(-1),route.at(-1).hits.at(-1)))+
-   '<section class="returnClose"><p>Hercules takes the reins. The woman sets her shoulder to the cart. For a moment the two of them stand as still as the pillars of a Gate.</p>'+
+   '<section class="returnClose"><p>Hercules takes the reins and steadies the horse. The woman sets her shoulder to the cart. For a moment the two of them stand as still as the pillars of a Gate.</p>'+
    '<p>Then the wheel touches earth.</p><p>When the woman opens her hand, he gives the reins back. She drives on. He walks beside her until the road divides.</p>'+
    '<p>The Teacher is waiting at the fork. “Hercules, give me an account of what you have done.”</p>'+
    '<p>“I held the mare while she lifted the cart. Then I gave her back the reins.”</p>'+
@@ -1615,9 +1615,9 @@ const celestialGallery = (() => {
    const reveal=current.kind==='secret'||kind==='secret';
    const guide=!reveal&&typeof galleryGuide!=='undefined'&&galleryGuide.available(current);
    const title=reveal?current.secret.title:current.name;
-   const words=reveal?current.secret.note:current.thought;
+   const words=reveal?passage(current.secret,'p'):'<p>'+esc(current.thought)+'</p>';
    $('celDetail').innerHTML='<div class="tiny">'+esc(label(current,reveal))+'</div>'+
-    '<h2>'+esc(title)+'</h2><p>'+esc(words)+'</p>'+
+    '<h2>'+esc(title)+'</h2>'+words+
     (current.kind==='secret'?'<div class="cel-hint">Write a reflection in this labour to unveil the artwork.</div>':'')+
     (guide?'<button class="pill" id="celGuide">'+light+'Ask the Guide</button>':'');
    if(guide)click('celGuide',()=>galleryGuide.open(current,()=>{
@@ -1652,13 +1652,17 @@ const celestialGallery = (() => {
   select(start<0?items.length-1:start);
  }
 
+ // Some revelations place the connection to the symbol in a second paragraph.
+ function passage(secret,tag){
+  return [secret.note,secret.deeper].filter(Boolean).map(t=>'<'+tag+'>'+esc(t)+'</'+tag+'>').join('');
+ }
+
  function reading(item){
   if(item.kind==='ending')return '<p class="cel-quote">'+esc(item.thought)+'</p>';
   const secret=item.secret;
   const other=item.kind==='symbol'?'<p>'+esc(item.meaning)+'</p><p class="cel-quote">'+esc(item.thought)+'</p>':'';
   const heading=item.kind==='secret'?'':'<div class="tiny">'+esc(secret.title)+'</div>';
-  return heading+'<p>'+esc(secret.note)+'</p>'+
-   (secret.deeper?'<p>'+esc(secret.deeper)+'</p>':'')+other+'<p class="cel-prompt">'+esc(item.question)+'</p>';
+  return heading+passage(secret,'p')+other+'<p class="cel-prompt">'+esc(item.question)+'</p>';
  }
 
  // One control per meditation. Browsing, reading and quiet mode never restart the audio.
@@ -1718,7 +1722,7 @@ const celestialGallery = (() => {
    frame.classList.toggle('still-painting',!!item.art);
    art.setAttribute('aria-label',(quiet?'Show':'Hide')+' controls · '+(item.art?item.art.alt:nameOf(item)));
    art.innerHTML=sealed?
-    '<span class="still-verse">'+light+'<strong>'+esc(item.secret.title)+'</strong><span>'+esc(item.secret.note)+'</span></span>':
+    '<span class="still-verse">'+light+'<strong>'+esc(item.secret.title)+'</strong>'+passage(item.secret,'span')+'</span>':
     '<span class="cel-art" id="stillImage" role="img"></span>';
    if(!sealed)showArt($('stillImage'),item);
    text.hidden=!hasText;
