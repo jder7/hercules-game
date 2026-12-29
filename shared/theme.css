@@ -428,6 +428,7 @@ body.gemini{--seal:#225b53}
 body.cancer{--seal:#315363}
 body.leo{--seal:#902e23}
 body.virgo{--seal:#343e73}
+body.libra{--seal:#694062}
 body{
  color:var(--ink);background-color:var(--sheet);
  background-image:linear-gradient(var(--wash,transparent),var(--wash,transparent)),linear-gradient(90deg,#8044151a,transparent 4%,transparent 96%,#8044151a),

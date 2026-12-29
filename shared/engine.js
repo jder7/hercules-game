@@ -788,7 +788,10 @@ const gateEngravings={
   'M19 0L34-6L30 0L34 6ZM34 0L56-8L49 0L56 8ZM53 0L81-4L75 0L81 4ZM80 0H110'],
  virgo:[ // Ear of wheat
   'M0 15V-8Q6-13 0-16M0 10Q11 9 13 1Q4 2 0 10M0 3Q10 1 10-6Q3-5 0 3M0-3Q7-6 7-12Q2-10 0-3',
-  'M14 0H110M18 0Q25-10 39-8Q32 0 18 0Q25 10 39 8Q32 0 18 0M39 0Q48-9 60-7Q52 0 39 0Q48 9 60 7Q52 0 39 0M60 0L83-5L73 0L83 5Z']
+  'M14 0H110M18 0Q25-10 39-8Q32 0 18 0Q25 10 39 8Q32 0 18 0M39 0Q48-9 60-7Q52 0 39 0Q48 9 60 7Q52 0 39 0M60 0L83-5L73 0L83 5Z'],
+ libra:[ // The beam and two suspended pans
+  'M0 13V-14L3-10L0-6M0-8Q8-5 18-8L28 5H8L18-8M8 5Q18 15 28 5M0 11Q4 14 9 14M15-9Q18-14 21-9',
+  'M30 0H110M32 0Q41-13 57-10Q53-2 32 0M36 0Q49 12 63 8Q56 1 36 0M54 0Q68-3 74-11Q79-5 69 0Q79 5 74 11Q68 3 54 0M79 0L84-4L89 0L84 4Z']
 };
 function gateOrnament(slug){
  const pair=gateEngravings[slug];
@@ -1061,7 +1064,15 @@ function maskedSource(i,view,single){
  const art={},desc={},ref={},q={};
  lib.ids.forEach((id,j)=>{art[id]=held(j)?lib.artwork[id]:seal;desc[id]=held(j)?lib.meanings[id]:state.found.includes(j)?'You have found this crystal. Answer the question to reveal its artwork.':'This crystal is sealed. Answer the question in this scene to find the symbol.';ref[id]=state.found.includes(j)?lib.reflections[id]:'Return to the story to look for a light.';q[id]=state.found.includes(j)?questionUsed(j):'Where have I passed a light without stopping?'});
  let html=exhibit.replace('START_INDEX',String(i)).replace('OPEN_MODE',view).replace('SOURCE_DATA',()=>JSON.stringify(redacted)).replace('SOURCE_ART',()=>JSON.stringify(art)).replace('SOURCE_MEANING',()=>JSON.stringify(desc)).replace('SOURCE_REFLECTION',()=>JSON.stringify(ref)).replace('SOURCE_QUESTION',()=>JSON.stringify(q));
- if(single)html=html.replace('</head>','<style>header,.composition,.gallery,.ring-panel{display:none!important}.layout{display:block!important}.detail{max-width:680px;margin:auto;position:static}.stage{max-height:52vh}</style></head>').replace("let viewMode='art'","let viewMode='3d'");
+ // Local files cannot be read back from canvas. Use the masked inline model
+ // texture for the ring there, keeping the full-resolution WebP on Pages.
+ if(location.protocol==='file:')html=html.replace('im.src=artwork[d.id]','im.src=d.source');
+ // Inline images can finish before the ring's separate script registers its
+ // renderer. Give that script the requested view even on a warm cache.
+ if(view==='ring')html=html.replace('data-initial-view="composition"','data-initial-view="ring"');
+ if(single)html=html
+  .replace('</head>','<style>header,.composition,.gallery,.ring-panel,#backBoard,#stage .hint{display:none!important}.layout{display:block!important}.detail{max-width:680px;margin:auto;position:static}.stage{max-height:52vh}</style></head>')
+  .replace('ready=true;select(',"ready=true;if(program&&!$('modelView').disabled)viewMode='3d';select(");
  return html
 }
 function exhibition(i,view,single=false){
