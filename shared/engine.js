@@ -1,5 +1,5 @@
 'use strict';
-document.body.innerHTML="\u003cheader>\u003cdiv class=\"logo\">\u003cdiv id=\"brand\">\u003c/div>\u003cdiv>\u003cb>HERCULES\u003c/b>\u003csmall>The twelve labours\u003c/small>\u003c/div>\u003c/div>\n\u003cnav aria-label=\"Journey\">\u003cbutton id=\"sky\" aria-label=\"Celestial wheel\">\u003c/button>\u003cbutton id=\"symbols\" aria-label=\"Symbols\">\u003c/button>\u003cbutton id=\"heavens\" aria-label=\"Celestial gallery\">\u003c/button>\u003cbutton id=\"book\" aria-label=\"Journal · Book of remembrance\">\u003c/button>\u003cbutton id=\"preferences\" aria-label=\"Reading preferences\">\u003cb aria-hidden=\"true\">Aa\u003c/b>\u003cspan>Reading\u003c/span>\u003c/button>\u003c/nav>\u003c/header>\n\u003cmain>\u003cfigure id=\"theatre\">\u003cdiv id=\"frame\">\u003cdiv id=\"painting\" role=\"img\">\u003c/div>\u003cdiv id=\"spark\">\u003c/div>\u003cdiv class=\"irisMask\" aria-hidden=\"true\">\u003cdiv id=\"iris\">\u003c/div>\u003c/div>\u003c/div>\u003cdiv id=\"under\">\u003c/div>\u003c/figure>\n\u003csection id=\"story\" tabindex=\"-1\" aria-live=\"polite\">\u003c/section>\u003c/main>\n\u003cfooter>\u003cbutton id=\"back\" class=\"flat\">\u003c/button>\u003cdiv id=\"steps\" aria-hidden=\"true\">\u003c/div>\u003cbutton class=\"flat\" id=\"restart\">\u003c/button>\u003c/footer>\n\u003cdialog id=\"modal\" aria-labelledby=\"modalName\">\u003cdiv class=\"row spread\" id=\"bar\">\u003cbutton id=\"up\" class=\"flat\">\u003c/button>\u003cspan class=\"eyebrow\" id=\"modalName\">\u003c/span>\u003cbutton aria-label=\"Close\" class=\"close\" id=\"close\">×\u003c/button>\u003c/div>\u003cdiv id=\"contents\">\u003c/div>\u003c/dialog>\n";
+document.body.innerHTML="\u003cheader>\u003cdiv class=\"logo\">\u003cdiv id=\"brand\">\u003c/div>\u003cdiv>\u003cb>HERCULES\u003c/b>\u003csmall>The twelve labours\u003c/small>\u003c/div>\u003c/div>\n\u003cnav aria-label=\"Journey\">\u003cbutton id=\"sky\" aria-label=\"Celestial wheel\">\u003c/button>\u003cbutton id=\"symbols\" aria-label=\"Symbols\">\u003c/button>\u003cbutton id=\"heavens\" aria-label=\"Celestial gallery\">\u003c/button>\u003cbutton id=\"book\" aria-label=\"Journal · Book of remembrance\">\u003c/button>\u003cbutton id=\"preferences\" aria-label=\"Reading preferences\">\u003cb aria-hidden=\"true\">Aa\u003c/b>\u003cspan>Reading\u003c/span>\u003c/button>\u003c/nav>\u003c/header>\n\u003cmain>\u003cfigure id=\"theatre\">\u003cdiv id=\"frame\">\u003cdiv id=\"painting\" role=\"img\">\u003c/div>\u003cdiv id=\"spark\">\u003c/div>\u003cdiv class=\"irisMask\" aria-hidden=\"true\">\u003cdiv id=\"iris\">\u003c/div>\u003c/div>\u003c/div>\u003cdiv id=\"under\">\u003c/div>\u003c/figure>\n\u003csection id=\"story\" tabindex=\"-1\" aria-live=\"polite\">\u003c/section>\u003c/main>\n\u003cfooter>\u003cbutton id=\"back\" class=\"flat\">\u003c/button>\u003cdiv id=\"steps\" role=\"status\" aria-atomic=\"true\">\u003c/div>\u003cbutton class=\"flat\" id=\"restart\">\u003c/button>\u003c/footer>\n\u003cdialog id=\"modal\" aria-labelledby=\"modalName\">\u003cdiv class=\"row spread\" id=\"bar\">\u003cbutton id=\"up\" class=\"flat\">\u003c/button>\u003cspan class=\"eyebrow\" id=\"modalName\">\u003c/span>\u003cbutton aria-label=\"Close\" class=\"close\" id=\"close\">×\u003c/button>\u003c/div>\u003cdiv id=\"contents\">\u003c/div>\u003c/dialog>\n";
 
 // library.js
 // The catalogue is a small, stable save index. It can validate a whole
@@ -790,12 +790,13 @@ const gateEngravings={
   'M0 15V-8Q6-13 0-16M0 10Q11 9 13 1Q4 2 0 10M0 3Q10 1 10-6Q3-5 0 3M0-3Q7-6 7-12Q2-10 0-3',
   'M14 0H110M18 0Q25-10 39-8Q32 0 18 0Q25 10 39 8Q32 0 18 0M39 0Q48-9 60-7Q52 0 39 0Q48 9 60 7Q52 0 39 0M60 0L83-5L73 0L83 5Z']
 };
-function gateOrnament(slug){
+function gateOrnament(slug,sealOnly=false){
  const pair=gateEngravings[slug];
  if(!pair)return light;
- const half='<path class="engraving" d="'+pair[0]+'"/><path d="'+pair[1]+'"/>'+
+ const bounds=sealOnly?'-26 -18 52 36':'-116 -18 232 36';
+ const half='<path class="engraving" d="'+pair[0]+'"/><path d="'+(sealOnly?'':pair[1])+'"/>'+
   '<path fill="currentColor" d="M92 0l5-3 5 3-5 3zM108 0l3-2 3 2-3 2z"/>';
- return '<svg class="gateOrnament" viewBox="-116 -18 232 36" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">'+
+ return '<svg class="gateOrnament" viewBox="'+bounds+'" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">'+
   half+'<g transform="scale(-1 1)">'+half+'</g></svg>';
 }
 
@@ -826,7 +827,24 @@ function jump(i,confirmed=false){
  }
  return crossGate(i)
 }
-function draw(scroll=false){
+// Position follows the current telling. A replay keeps the collection, but
+// starts with a fresh path. Only answered steps are filled.
+function stepLabel(level,total){
+ if(!level.page)return 'Opening';
+ if(level.page>total)return Object.keys(level.choices).length===total?'Return':'Unfinished path';
+ return 'Step '+level.page+' of '+total;
+}
+function footerSteps(){
+ const label=state.page?stepLabel(state,orders.length):orders.length+' steps';
+ const marks=orders.map((_,i)=>{
+  const current=state.page===i+1,done=state.choices[i+1]!=null;
+  return '<i class="step'+(done?' answered':'')+(current?' current':'')+'"></i>';
+ }).join('');
+ return '<div class="stepLabel"><span>Gate '+(state.active+1)+' of '+zodiac.length+'</span>'+
+  gateOrnament(chapter.slug,true)+'<span>'+label+'</span></div>'+
+  '<div class="stepTrack" aria-hidden="true">'+marks+'</div>';
+}
+function draw(scroll=false,notice=''){
  const n=state.page;
  const [title,,,g]=scenes[n];
  const last=n===scenes.length-1;
@@ -852,7 +870,7 @@ function draw(scroll=false){
   go(n-1);
  });
  $('restart').innerHTML=path('M4 4v6h6M4 10a8 8 0 1 1 2 8',17)+'Replay';click('restart',restart);
- $('steps').innerHTML=gateOrnament(chapter.slug);
+ $('steps').innerHTML=footerSteps();
  $('under').innerHTML='<div id="warning" class="saver"></div>';
  {
  const first=n===0,L=lessons[n],chosen=reviewing?undefined:state.choices[n],answered=!!L&&chosen!==undefined,done=answered&&held(g)&&!state.revisit;
@@ -884,7 +902,8 @@ function draw(scroll=false){
   '<h1 class="'+(first?'big':'')+'">'+esc(heading)+'</h1>'+
   (first?'<div class="subtitle">'+esc(chapter.subtitle)+'</div><div class="gateRule" aria-hidden="true">'+gateOrnament(chapter.slug)+'</div>':'')+
   '<div class="prose">'+context+'</div></section>';
- $('story').innerHTML='<div class="entrance">'+scene+'<section id="action" aria-label="Your next action"></section><div id="extra"></div></div>';
+ const message=notice?'<div role="status" class="loadedJourney">'+esc(notice)+'</div>':'';
+ $('story').innerHTML='<div class="entrance">'+message+scene+'<section id="action" aria-label="Your next action"></section><div id="extra"></div></div>';
  const act=$('action');
  const advance=()=>go(n+1);
  if(first){
@@ -892,7 +911,7 @@ function draw(scroll=false){
   act.innerHTML=button('next',nextLabels[0])+
    '<details class="instructions"><summary>How to play</summary><p>Choose the answer that feels closest to you. Write a private reflection to collect a symbol, or return to it later on the '+esc(signName())+' wheel. '+esc(help)+'</p></details>';
   click('next',advance);
-  if(state.active===0&&state.furthest===0){$('extra').innerHTML='<button class="stepbtn" id="oldsave">Already started? Load a journey</button>';click('oldsave',()=>{journal();const files=contents.querySelector?.('.journalFiles');if(files){files.open=true;$('import').focus()}})}
+  if(state.active===0&&state.furthest===0){$('extra').innerHTML='<button class="stepbtn" id="oldsave">Already started? Load a journey</button>';click('oldsave',()=>{journeyFiles();$('upload').click()})}
  }else if(last){
   showReturn(result);
   if(ending){
@@ -937,8 +956,10 @@ function draw(scroll=false){
   $('extra').insertAdjacentHTML('beforeend',($('extra').innerHTML?' · ':'')+'<button class="stepbtn" id="pauseHere">Contemplate</button>');
   click('pauseHere',()=>contemplateSymbol(state.active,g));
  }
- if(n<state.furthest){
-  const resume=state.furthest;
+ // The historical furthest page may be a return from a previous telling.
+ const gap=orders.findIndex((_,i)=>state.choices[i+1]==null);
+ const resume=gap<0?state.furthest:Math.min(state.furthest,gap+1);
+ if(n<resume){
   $('under').insertAdjacentHTML('beforeend','<button class="stepbtn" id="resume">Resume at '+scenes[resume][0]+' →</button>');click('resume',()=>go(resume));
  }
  }
@@ -949,7 +970,7 @@ function draw(scroll=false){
  }
  save();
  if(typeof refreshDebug==='function')refreshDebug();
- if(scroll){$('story').focus({preventScroll:true});window.scrollTo(0,0);if(!reviewing&&state.choices[n]!==undefined&&typeof matchMedia==="function"&&matchMedia("(max-width:760px)").matches&&!held(g))$('story').scrollIntoView({block:"start"})}
+ if(scroll){$('story').focus({preventScroll:true});window.scrollTo(0,0);if((notice||!reviewing&&state.choices[n]!==undefined&&!held(g))&&typeof matchMedia==="function"&&matchMedia("(max-width:760px)").matches)$('story').scrollIntoView({block:"start"})}
 }
 function nextMissing(){
  const i=orders.find(j=>!held(j)&&findScene(j)<=state.furthest);
@@ -1831,7 +1852,7 @@ function journal(){
   '<p class="small">Notes written on the celestial wheel or a sign’s wheel will appear here.</p>')+'</section>';
  const files='<details class="journalFiles"'+(persist?'':' open')+'><summary>Download or load a journey</summary>'+
   '<div class="actions"><button class="pill" id="journalExport">Download '+esc(signName())+' journal</button><button class="pill" id="portable">Save journey</button><button class="pill" id="import">Load journey</button><input id="upload" type="file" accept=".json,application/json" hidden></div>'+
-  '<p class="small">Keep both files private. The journal includes this sign’s entries and your celestial wheel note. A journey file saves all chapters, notes and progress for use on another device.</p><div class="hint" role="status" id="status"></div></details>';
+  '<p class="small">Keep both files private. The journal includes this sign’s entries and your celestial wheel note. A journey file saves all chapters, notes and progress for use on another device.</p></details>';
  openPanel('Book of remembrance','<div class="journalBook"><h2>'+esc(signName())+'</h2>'+historyTools()+
   files+practice+reflections+lastNote+groups.map(chapterNotes).join('')+'</div>');
  if(closing)paint($('journalPainting'),closing.ending.art);
@@ -1861,18 +1882,67 @@ function journal(){
  });
  click('portable',()=>download('Hercules-Journey.json',JSON.stringify(portableJourney(journey),null,2),'application/json'));
  click('import',()=>$('upload').click());
- $('upload').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
- const request=$('status');
- const s=restorePortable(JSON.parse(await f.text()));
- try{await hydrateJourney(s)}catch{
-  if($('status')===request)request.textContent='This journey needs a chapter that could not be opened. Check your game files and try again.';
-  return;
+ $('upload').onchange=event=>{
+  const input=event.target,file=input.files[0];
+  // Re-selecting the same file after a cancel or failure must fire change.
+  input.value='';
+  if(file)return readJourney(file);
+ };
+}
+function journeyFiles(){
+ journal();
+ const files=contents.querySelector?.('.journalFiles');
+ if(files){files.open=true;$('import').focus()}
+}
+function journeyTotals(s){
+ const symbols=s.levels.reduce((sum,_,i)=>sum+countLevel(i,s),0);
+ const paintings=s.levels.reduce((sum,l)=>sum+l.unlockedRays.length,0);
+ return symbols+(symbols===1?' symbol':' symbols')+' · '+paintings+(paintings===1?' painting':' paintings');
+}
+function savedPosition(s,i){
+ return chapters[i].sign+' · '+stepLabel(s.levels[i],chapters[i].orders.length);
+}
+async function readJourney(file){
+ openPanel('Load journey','<div class="journeyCheck" role="status"><h2>Opening your journey…</h2></div>',journeyFiles);
+ // Closing or leaving this view invalidates any outstanding file or chapter read.
+ let pending=true;
+ disposePanel=()=>{pending=false};
+ const failed=message=>{
+  if(!pending)return;
+  openPanel('Load journey','<section class="journeyCheck"><h2>Journey not loaded</h2>'+
+   '<p role="alert">'+message+' Your current journey is unchanged.</p>'+
+   button('tryFile','Choose another file')+'</section>',journeyFiles);
+  click('tryFile',()=>{journeyFiles();$('upload').click()});
+ };
+ let text,s;
+ try{text=await file.text()}catch{return failed('This file could not be read. Try a local copy.')}
+ if(!pending)return;
+ try{s=restorePortable(JSON.parse(text.replace(/^\uFEFF/,'')))}catch{
+  return failed('Choose a compatible Hercules journey JSON file saved from the Journal.');
  }
- if($('status')!==request)return;
- if(!modal.open||!$('status'))return;
- $('status').innerHTML='Replace this journey with the selected save? It includes '+chapters.map((c,i)=>countLevel(i,s)+' in '+c.sign).join(', ')+'. Unsaved changes in this browser will be lost.<div class="actions"><button id="yes" class="pill">Load selected save</button><button class="pill" id="no">Cancel</button></div>';
- click('no',journal);click('yes',()=>{allowSaveAfterImport();reviewing=false;journey=s;use(s.active);shut();syncAddress(true);draw(true)})
- }catch{if($('status'))$('status').textContent='Choose a Hercules journey file from this or an earlier edition.'}}
+ try{await hydrateJourney(s)}catch{
+  return failed('A required Gate could not be opened. Check your connection or the extracted game folder.');
+ }
+ if(!pending)return;
+ const i=s.active,level=s.levels[i],totals=journeyTotals(s);
+ const later=s.levels.reduce((last,l,k)=>k>last&&l.furthest>0?k:last,i);
+ const replay=level.unlockedRays.length>0&&level.page<chapters[i].pages.length-1&&
+  chapters[i].orders.some((_,n)=>level.choices[n+1]==null);
+ const position=esc(savedPosition(s,i));
+ openPanel('Load journey','<section class="journeyCheck"><h2>Load this journey?</h2>'+
+  '<p class="summary">'+position+'<br>'+totals+'</p>'+
+  (replay?'<p>This save opens during a replay. Your earlier discoveries and paintings are still in the Gallery.</p>':'')+
+  '<p>Loading replaces the current journey in this browser. Save a copy first if you want to keep it.</p>'+
+  '<div class="actions">'+button('yes','Load selected save')+
+  (later>i?'<button class="pill" id="loadLater">Load at '+esc(savedPosition(s,later))+'</button>':'')+
+  '<button class="pill" id="no">Cancel</button></div></section>',journeyFiles);
+ function accept(index){
+  allowSaveAfterImport();reviewing=false;journey=s;use(index);shut();syncAddress(true);
+  draw(true,'Journey loaded · '+savedPosition(s,index)+' · '+totals);
+ }
+ click('no',journeyFiles);
+ click('yes',()=>accept(i));
+ if(later>i)click('loadLater',()=>accept(later));
 }
 function restart(){
  openPanel('Replay '+signName(),'<h2>Walk the path of '+signName()+' again?</h2><p>Replay clears the choices and current path in this labour. Your collected symbols, written reflections, open Gates and illustrated endings will stay. Save your journey first if you want to keep an exact copy of this path.</p><div class="actions"><button class="pill" id="cancel">Keep playing</button><button class="primary" id="again">Replay the labour</button></div>');
