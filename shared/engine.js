@@ -790,13 +790,12 @@ const gateEngravings={
   'M0 15V-8Q6-13 0-16M0 10Q11 9 13 1Q4 2 0 10M0 3Q10 1 10-6Q3-5 0 3M0-3Q7-6 7-12Q2-10 0-3',
   'M14 0H110M18 0Q25-10 39-8Q32 0 18 0Q25 10 39 8Q32 0 18 0M39 0Q48-9 60-7Q52 0 39 0Q48 9 60 7Q52 0 39 0M60 0L83-5L73 0L83 5Z']
 };
-function gateOrnament(slug,sealOnly=false){
+function gateOrnament(slug){
  const pair=gateEngravings[slug];
  if(!pair)return light;
- const bounds=sealOnly?'-26 -18 52 36':'-116 -18 232 36';
- const half='<path class="engraving" d="'+pair[0]+'"/><path d="'+(sealOnly?'':pair[1])+'"/>'+
+ const half='<path class="engraving" d="'+pair[0]+'"/><path d="'+pair[1]+'"/>'+
   '<path fill="currentColor" d="M92 0l5-3 5 3-5 3zM108 0l3-2 3 2-3 2z"/>';
- return '<svg class="gateOrnament" viewBox="'+bounds+'" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">'+
+ return '<svg class="gateOrnament" viewBox="-116 -18 232 36" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">'+
   half+'<g transform="scale(-1 1)">'+half+'</g></svg>';
 }
 
@@ -827,26 +826,16 @@ function jump(i,confirmed=false){
  }
  return crossGate(i)
 }
-// Position follows the current telling. A replay keeps the collection, but
-// starts with a fresh path. Only answered steps are filled.
-function stepLabel(level,total){
- if(!level.page)return 'Opening';
- if(level.page>total)return Object.keys(level.choices).length===total?'Return':'Unfinished path';
- return 'Step '+level.page+' of '+total;
-}
-function footerSteps(){
- const label=state.page?stepLabel(state,orders.length):orders.length+' steps';
- const marks=orders.map((_,i)=>{
-  const current=state.page===i+1,done=state.choices[i+1]!=null;
-  return '<i class="step'+(done?' answered':'')+(current?' current':'')+'"></i>';
- }).join('');
- return '<div class="stepLabel"><span>Gate '+(state.active+1)+' of '+zodiac.length+'</span>'+
-  gateOrnament(chapter.slug,true)+'<span>'+label+'</span></div>'+
-  '<div class="stepTrack" aria-hidden="true">'+marks+'</div>';
+// Each scene belongs to one named stage, including the opening and return.
+function footerSteps(current){
+ return stages.map((name,i)=>{
+  const mark=i===current?' aria-current="step"':'';
+  return '<span class="step'+(i<current?' past':'')+'"'+mark+'><i aria-hidden="true"></i>'+esc(name)+'</span>';
+ }).join('<span class="stageLine" aria-hidden="true"></span>');
 }
 function draw(scroll=false,notice=''){
  const n=state.page;
- const [title,,,g]=scenes[n];
+ const [title,stage,,g]=scenes[n];
  const last=n===scenes.length-1;
  const result=last?outcome(chapter,state.choices).winner:null;
  const ending=result?.ending;
@@ -870,7 +859,7 @@ function draw(scroll=false,notice=''){
   go(n-1);
  });
  $('restart').innerHTML=path('M4 4v6h6M4 10a8 8 0 1 1 2 8',17)+'Replay';click('restart',restart);
- $('steps').innerHTML=footerSteps();
+ $('steps').innerHTML=footerSteps(stage);
  $('under').innerHTML='<div id="warning" class="saver"></div>';
  {
  const first=n===0,L=lessons[n],chosen=reviewing?undefined:state.choices[n],answered=!!L&&chosen!==undefined,done=answered&&held(g)&&!state.revisit;
@@ -1898,6 +1887,11 @@ function journeyTotals(s){
  const symbols=s.levels.reduce((sum,_,i)=>sum+countLevel(i,s),0);
  const paintings=s.levels.reduce((sum,l)=>sum+l.unlockedRays.length,0);
  return symbols+(symbols===1?' symbol':' symbols')+' · '+paintings+(paintings===1?' painting':' paintings');
+}
+function stepLabel(level,total){
+ if(!level.page)return 'Opening';
+ if(level.page>total)return Object.keys(level.choices).length===total?'Return':'Unfinished path';
+ return 'Step '+level.page+' of '+total;
 }
 function savedPosition(s,i){
  return chapters[i].sign+' · '+stepLabel(s.levels[i],chapters[i].orders.length);
